@@ -78,8 +78,13 @@ class ZyroxApp extends StatelessWidget {
       title: 'Zyrox',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF07090F),
-        colorScheme: const ColorScheme.dark(primary: Color(0xFF8B6CFF)),
+        scaffoldBackgroundColor: Colors.black,
+        colorScheme: const ColorScheme.dark(primary: Colors.white),
+        sliderTheme: const SliderThemeData(
+          trackHeight: 3,
+          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+          overlayShape: RoundSliderOverlayShape(overlayRadius: 16),
+        ),
       ),
       home: const PlayerScreen(),
     );
@@ -250,9 +255,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   center: Alignment(0, -0.5),
                   radius: 1.2,
                   colors: [
-                    Color(0xFF3A1E8A),
-                    Color(0xFF0E2A47),
-                    Color(0xFF07090F),
+                    Color(0xFF3A3A3A),
+                    Color(0xFF121212),
+                    Colors.black,
                   ],
                 ),
               ),
@@ -275,9 +280,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'ZYROX',
+                        'ZYROX MUSIC',
                         style: TextStyle(
-                          letterSpacing: 3.5,
+                          letterSpacing: 2,
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -310,7 +315,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(28),
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                         child: Container(
@@ -318,7 +323,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(28),
                             border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                           ),
                           child: Column(
@@ -327,22 +332,52 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 stream: _player.sequenceStateStream,
                                 builder: (context, snapshot) {
                                   final tag = snapshot.data?.currentSource?.tag as MediaItem?;
-                                  return Column(
+                                  return Row(
                                     children: [
-                                      Text(
-                                        tag?.title ?? 'Tiada lagu dipilih',
-                                        style: const TextStyle(
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.bold,
+                                      Container(
+                                        width: 64,
+                                        height: 64,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(18),
+                                          gradient: const LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [Color(0xFF4A4A4A), Color(0xFF141414)],
+                                          ),
+                                          border: Border.all(color: Colors.white24),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Colors.black54,
+                                              blurRadius: 16,
+                                              offset: Offset(0, 8),
+                                            ),
+                                          ],
                                         ),
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                        child: const Icon(Icons.music_note_rounded, size: 30),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        tag?.artist ?? 'Tekan + untuk tambah lagu ke playlist',
-                                        style: TextStyle(color: Colors.white.withValues(alpha: 0.65)),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              tag?.title ?? 'Tiada lagu dipilih',
+                                              style: const TextStyle(
+                                                fontSize: 19,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              tag?.artist ?? 'Tekan + untuk tambah lagu ke playlist',
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(color: Colors.white60),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   );
@@ -372,10 +407,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                                 final isCurrent = index == activeIdx;
                                                 return Padding(
                                                   padding: const EdgeInsets.symmetric(vertical: 6),
-                                                  child: Text(
-                                                    _lyrics[index].text,
+                                                  child: AnimatedDefaultTextStyle(
+                                                    duration: const Duration(milliseconds: 250),
                                                     textAlign: TextAlign.center,
-                                                    style: TextStyle(
+                                                    style: DefaultTextStyle.of(context).style.copyWith(
                                                       fontSize: isCurrent ? 18 : 15,
                                                       fontWeight: isCurrent
                                                           ? FontWeight.w700
@@ -384,6 +419,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                                           ? Colors.white
                                                           : Colors.white.withValues(alpha: 0.45),
                                                     ),
+                                                    child: Text(_lyrics[index].text),
                                                   ),
                                                 );
                                               },
@@ -411,11 +447,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                         itemBuilder: (context, idx) {
                                           final item = seq[idx].tag as MediaItem;
                                           final playingNow = idx == curIdx;
-                                          return ListTile(
+                                          return Material(
+                                            type: MaterialType.transparency,
+                                            child: ListTile(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(16),
+                                            ),
+                                            tileColor: playingNow ? Colors.white10 : null,
                                             leading: Icon(
                                               playingNow ? Icons.graphic_eq : Icons.music_note,
                                               color: playingNow
-                                                  ? const Color(0xFF9D85FF)
+                                                  ? Colors.white
                                                   : Colors.white54,
                                             ),
                                             title: Text(
@@ -433,7 +475,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                               onPressed: () => _removeTrackAt(idx),
                                             ),
                                             onTap: () => _player.seek(Duration.zero, index: idx),
-                                          );
+                                          ));
                                         },
                                       );
                                     },
@@ -466,7 +508,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 min: 0,
                                 max: maxMs > 0 ? maxMs : 1,
                                 value: maxMs > 0 ? position.inMilliseconds.toDouble() : 0,
-                                activeColor: const Color(0xFF9D85FF),
+                                activeColor: Colors.white,
                                 inactiveColor: Colors.white24,
                                 onChanged: maxMs > 0
                                     ? (val) => _player.seek(Duration(milliseconds: val.toInt()))
@@ -498,8 +540,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                 // Kawalan utama (Shuffle, Prev, Play/Pause, Next, Repeat)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 14, top: 4),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(44),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    ),
+                    child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       StreamBuilder<bool>(
@@ -509,7 +558,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           return IconButton(
                             icon: Icon(
                               Icons.shuffle,
-                              color: enabled ? const Color(0xFF9D85FF) : Colors.white54,
+                              color: enabled ? Colors.white : Colors.white54,
                             ),
                             tooltip: 'Shuffle',
                             onPressed: () async {
@@ -524,7 +573,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        icon: const Icon(Icons.skip_previous, size: 36),
+                        icon: const Icon(Icons.skip_previous_rounded, size: 36),
                         onPressed: _player.hasPrevious ? _player.seekToPrevious : null,
                       ),
                       const SizedBox(width: 8),
@@ -532,10 +581,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         stream: _player.playerStateStream,
                         builder: (context, snapshot) {
                           final playing = snapshot.data?.playing ?? false;
-                          return IconButton(
-                            iconSize: 64,
+                          return IconButton.filled(
+                            iconSize: 40,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              fixedSize: const Size(72, 72),
+                            ),
                             icon: Icon(
-                              playing ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                             ),
                             onPressed: playing ? _player.pause : _player.play,
                           );
@@ -543,7 +597,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(Icons.skip_next, size: 36),
+                        icon: const Icon(Icons.skip_next_rounded, size: 36),
                         onPressed: _player.hasNext ? _player.seekToNext : null,
                       ),
                       const SizedBox(width: 4),
@@ -554,7 +608,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           final icon = mode == LoopMode.one ? Icons.repeat_one : Icons.repeat;
                           final color = mode == LoopMode.off
                               ? Colors.white54
-                              : const Color(0xFF9D85FF);
+                              : Colors.white;
                           return IconButton(
                             icon: Icon(icon, color: color),
                             tooltip: 'Repeat',
@@ -570,6 +624,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         },
                       ),
                     ],
+                  ),
                   ),
                 ),
               ],
