@@ -1,8 +1,8 @@
 flutter_launcher_icons:
   android: true
-  image_path: "assets/icon/zyrox_icon.png"
+  image_path: "assets/icon/IMG0544.png"
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/icon/zyrox_icon.png"
+  adaptive_icon_foreground: "assets/icon/IMG0544.png"
   
 dev_dependencies:
   flutter_test:
