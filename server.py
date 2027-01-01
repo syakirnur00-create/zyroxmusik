@@ -1,6 +1,7 @@
 import os, re, sqlite3, hashlib, hmac, secrets, time
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr
@@ -12,6 +13,14 @@ DB = ROOT / "zyrox_users.sqlite3"
 SECRET = os.environ.get("ZYROX_SECRET", "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT")
 
 app = FastAPI(title="ZYROX MUSIC API")
+allowed_origins = [x.strip() for x in os.environ.get("CORS_ORIGINS", "*").split(",") if x.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 def db():
     con = sqlite3.connect(DB)
@@ -71,6 +80,13 @@ def signup(data: Credentials):
     finally:
         con.close()
     return {"token": make_token(email), "email": email}
+
+@app.post("/api/auth/guest")
+def guest_login():
+    # Guest sessions are temporary and do not create a registered user account.
+    guest_id = secrets.token_hex(6)
+    email = f"guest-{guest_id}@guest.zyrox"
+    return {"token": make_token(email), "email": email, "guest": True}
 
 @app.post("/api/auth/login")
 def login(data: Credentials):
