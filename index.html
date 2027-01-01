@@ -70,5 +70,20 @@ function togglePlay(){if(!audio.src)return;if(audio.paused)audio.play().catch(()
 function skip(d){if(!tracks.length)return;let n=current+d;if(n<0)n=tracks.length-1;if(n>=tracks.length)n=0;playTrack(n)}
 let fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 audio.addEventListener('play',()=>{playBtn.textContent='Ⅱ';miniPlay.textContent='Ⅱ'});audio.addEventListener('pause',()=>{playBtn.textContent='▶';miniPlay.textContent='▶'});audio.addEventListener('ended',()=>skip(1));audio.addEventListener('timeupdate',()=>{seek.value=audio.duration?audio.currentTime/audio.duration*100:0;elapsed.textContent=fmt(audio.currentTime);total.textContent=fmt(audio.duration)});seek.oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/100};
-checkSession();
+
+
+async function loadHomeRecommendations(){
+  const box=document.getElementById('homeResults');
+  if(!box)return;
+  box.innerHTML='<div class="empty">Sedang memuatkan cadangan lagu…</div>';
+  try{
+    const data=await api('/api/search?q='+encodeURIComponent('popular songs'));
+    tracks=data.results||[];
+    renderTracks();
+    if(!tracks.length)box.innerHTML='<div class="empty">Belum ada cadangan. Cuba Search untuk mencari lagu.</div>';
+  }catch(e){
+    box.innerHTML='<div class="empty">Tidak dapat memuatkan lagu. Cuba tab Search untuk mencari lagu.</div>';
+  }
+}
+loadHomeRecommendations();
 </script></body></html>
