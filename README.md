@@ -31,5 +31,5 @@ Cipta repository `zyrox-music`, kemudian upload semua fail dalam folder ini ke r
 - `ytmusicapi` bukan API rasmi Google dan `yt-dlp` boleh berubah mengikut platform. Gunakan hanya kandungan yang anda dibenarkan akses/strim dan patuhi terma platform serta undang-undang hak cipta.
 - Projek ini belum dimuat naik ke akaun GitHub atau Vercel anda; langkah di atas perlu dibuat dalam akaun anda.
 
-## Guest access
-The login screen includes **Continue as Guest**. It requests a temporary signed guest session from `/api/auth/guest`; no email or password is required and no registered user record is created. Guest sessions use the same API access as signed-in sessions and expire after the configured token lifetime. Local favourites are stored in that browser's local storage.
+## Open access mode
+Login and sign-up UI have been removed. Search, lyrics and stream endpoints are public in this prototype. Add rate limiting and abuse protection before public production use.

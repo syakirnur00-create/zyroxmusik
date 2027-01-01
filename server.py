@@ -81,13 +81,6 @@ def signup(data: Credentials):
         con.close()
     return {"token": make_token(email), "email": email}
 
-@app.post("/api/auth/guest")
-def guest_login():
-    # Guest sessions are temporary and do not create a registered user account.
-    guest_id = secrets.token_hex(6)
-    email = f"guest-{guest_id}@guest.zyrox"
-    return {"token": make_token(email), "email": email, "guest": True}
-
 @app.post("/api/auth/login")
 def login(data: Credentials):
     email = data.email.lower().strip()
@@ -104,7 +97,6 @@ def me(authorization: str | None = Header(default=None)):
 
 @app.get("/api/search")
 def search(q: str, authorization: str | None = Header(default=None)):
-    current_user(authorization)
     if not q.strip():
         return {"results": []}
     try:
@@ -130,7 +122,6 @@ def search(q: str, authorization: str | None = Header(default=None)):
 
 @app.get("/api/lyrics")
 def lyrics(track_name: str, artist_name: str = "", authorization: str | None = Header(default=None)):
-    current_user(authorization)
     # LRCLIB is an independent lyrics service; availability varies by track.
     import urllib.parse, urllib.request, json
     params = urllib.parse.urlencode({"track_name": track_name, "artist_name": artist_name})
@@ -150,7 +141,6 @@ def lyrics(track_name: str, artist_name: str = "", authorization: str | None = H
 
 @app.get("/api/stream/{video_id}")
 def stream(video_id: str, authorization: str | None = Header(default=None)):
-    current_user(authorization)
     if not re.fullmatch(r"[A-Za-z0-9_-]{6,20}", video_id):
         raise HTTPException(400, "Video ID tidak sah.")
     url = "https://www.youtube.com/watch?v=" + video_id
